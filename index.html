@@ -1,0 +1,694 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="On Approximating Universal Representations with Local Orthogonal Atlases: why frozen models diverge in intrinsic curvature, how local orthogonal and polar-geodesic charts align vision, 3D, event, and handcrafted encoders onto one O(N_enc) hub, and how physical blind spots bound retrieval.">
+  <meta name="keywords" content="Universal Representations, Local Orthogonal Atlases, Polar-Geodesic Alignment, Relative Polar Holonomy, Intrinsic Curvature, Foundation Models, Multimodal Alignment">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>On Approximating Universal Representations with Local Orthogonal Atlases</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bulma@0.9.4/css/bulma.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css" crossorigin="anonymous">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js" crossorigin="anonymous"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js" crossorigin="anonymous"
+    onload="renderMathInElement(document.body, {delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}], throwOnError:false});"></script>
+</head>
+<body>
+
+<!-- Hero -->
+<section class="hero">
+  <div class="hero-body" style="padding-bottom: 1.0rem;">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <div class="preprint-status">arXiv:2612.09518 &middot; December 2026</div>
+          <h1 class="title is-1 publication-title">On Approximating Universal Representations<br class="is-hidden-mobile"> with Local Orthogonal Atlases</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block"><a href="mailto:alexlee@sookmyung.ac.kr">Alex Junho Lee</a></span>
+          </div>
+          <div class="is-size-6 publication-authors" style="color: #4b5563; margin-top: 0.2rem;">
+            <span class="author-block">School of Mechanical Systems Engineering, Sookmyung Women&rsquo;s University</span>
+          </div>
+
+          <div class="publication-links">
+            <span class="link-block">
+              <a href="https://arxiv.org/abs/2612.09518" target="_blank" rel="noopener" class="external-link button is-normal is-dark">
+                <span class="icon"><i class="fas fa-graduation-cap"></i></span>
+                <span>arXiv</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="./static/pdfs/paper.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-dark">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Preprint (16p)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="./static/pdfs/supplementary.pdf" target="_blank" rel="noopener" class="external-link button is-normal is-outline">
+                <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                <span>Supplementary (12p)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#code" class="external-link button is-normal is-muted">
+                <span class="icon"><i class="fab fa-github"></i></span>
+                <span>Code (Upon Acceptance)</span>
+              </a>
+            </span>
+            <span class="link-block">
+              <a href="#BibTeX" class="external-link button is-normal is-outline">
+                <span class="icon"><i class="fas fa-quote-right"></i></span>
+                <span>BibTeX</span>
+              </a>
+            </span>
+          </div>
+
+          <nav class="toc-inline" aria-label="Jump to sections">
+            <a href="#live-city-demos">Live Demos</a>
+            <a href="#visual-walkthrough">Walkthrough</a>
+            <a href="#curvature-demo">1. Holonomy</a>
+            <a href="#viewpoint-geometry">2. 12-FM Audit</a>
+            <a href="#hub-demo">3. Shared Hub</a>
+            <a href="#dataset-difficulty">4. Blind Spots</a>
+            <a href="#zero-pair-demo">5. Unseen Areas</a>
+          </nav>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Teaser + 3-Pillar Overview + Pipeline -->
+<section class="hero teaser">
+  <div class="container is-max-desktop">
+    <div class="hero-body">
+      <img src="./static/images/fig1_teaser_manifold.png"
+           class="teaser-img"
+           alt="Relative intrinsic curvature across frozen feature surfaces and piecewise local orthogonal atlas alignment" />
+      <p class="has-text-centered teaser-caption">
+        <strong>Top:</strong> Different frozen foundation models and sensors bend the same physical world into feature surfaces with different intrinsic curvatures, so one global rotation breaks down beyond a local radius $L_c$. <strong>Bottom:</strong> Tiling the sphere with piecewise local rotations (<code>Latent-SO</code>) or their polar midpoint (<code>Latent-PG</code>) aligns vision, 3D LiDAR, event, and handcrafted encoders onto one shared hub with zero retraining, zero coordinate labels, and <strong>0.019 ms/query</strong> inner-product retrieval after offline pre-transformation.
+      </p>
+
+      <div class="columns is-centered" style="margin-top: 1.15rem;">
+        <div class="column is-four-fifths">
+          <div class="pillar-strip">
+            <div class="pillar-item">
+              <div class="pillar-title">Two Fundamental Limits</div>
+              <div class="pillar-desc">Post-hoc alignment across frozen models (the Platonic Representation Hypothesis) meets two walls: mismatched intrinsic curvature ($\Delta\kappa \neq 0$) and physical sensor blind spots where signal vanishes.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Local Atlas Alignment</div>
+              <div class="pillar-desc">Piecewise spherical rotations (<code>Latent-SO</code>) and their parameter-free midpoint (<code>Latent-PG</code>) align $N_{\mathrm{enc}}$ encoders in $O(N_{\mathrm{enc}})$ effort, avoiding unstable affine warps while preserving closed-form inversion and fast dot-product search.</div>
+            </div>
+            <div class="pillar-item">
+              <div class="pillar-title">Broad Empirical Audit</div>
+              <div class="pillar-desc">Verified across analytic 2D/3D manifolds, 12 frozen vision foundation models, 3D/event/handcrafted descriptors, four real-world benchmarks (<em>ScanNet++</em>, <em>ViViD++</em>, <em>HeLiPR</em>, <em>KITTI-360</em>), and 2D public city grids (<em>Seoul</em> &amp; <em>Toronto</em>).</div>
+            </div>
+          </div>
+
+          <figure class="paper-fig">
+            <img src="./static/images/fig4_pipeline_overview.png" alt="Zero-retraining, coordinate-free alignment pipeline with Seoul 2D City-Grid similarity matrices and outlier suppression">
+            <figcaption>
+              <strong>How it works in four steps.</strong> Given frozen embeddings (vision, 3D LiDAR, or handcrafted), we (1) project onto a shared sphere, (2) select low-curvature layers and size the chart budget $M$, (3) fit closed-form local charts from co-observations or unpaired bootstrapping, and (4) pre-transform stored database vectors offline ($\tilde{\boldsymbol{z}}_{B,j} \propto \boldsymbol{T}_{c(j)}^\top\boldsymbol{z}_{B,j}$). At query time, a single dot product sharpens the <em>Seoul</em> <code>[110 On | 50 Off]</code> cosine matrix (<code>Global-SO</code> 54.6% / 20.8% off-route $\to$ <code>Latent-PG</code> 85.0% / 1.3%) and suppresses off-route distractors across 1,847 city nodes (<code>Local Affine</code> 6.9% red rays $\to$ <code>Latent-PG+Z-Gate</code> 0.1%, 94.3% R@1 &lt; 25 m).
+            </figcaption>
+          </figure>
+          <details class="subtle-note">
+            <summary>Formal operating scope &amp; compute note</summary>
+            <p>
+              Theory and local atlases apply to multi-dimensional smooth state manifolds, excluding discrete taxonomies and 1D token streams. Vision curvature audits evaluate 11 core foundation models plus <code>DINOv2-S</code>; slowly varying 3D, event, and handcrafted descriptors exhibit the same local atlas behavior. Online lookup latency ($0.019\,\mathrm{ms/query}$) is measured at $N_{\mathrm{db}}{\approx}1{,}300, K{=}128$ on 1 CPU core using synchronized co-observations for hub calibration.
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Live Cross-Modal Localization Demos (Video Showcase) -->
+<section class="section is-compact is-tinted" id="live-city-demos">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <div class="section-head-row">
+          <div>
+            <h2 class="title section-q">Live Cross-Modal Localization Demos</h2>
+            <p class="section-tldr" style="margin-bottom: 0 !important;">
+              Once aligned onto the shared spherical hub, a LiDAR-only platform localizes directly against public 2D Street View grids across cities, seasons, and 5-year gaps&mdash;or against daytime RGB maps at pitch-black night&mdash;using frozen encoders (<code>MinkLoc3Dv2</code> + <code>DINOv3-L</code>) with zero neural retraining.
+            </p>
+          </div>
+          <span id="live-demo-badge" class="wt-badge">16:9 Matrix Replay &middot; 30 s</span>
+        </div>
+
+        <div class="showcase-card">
+          <div class="live-tab-bar" role="tablist" aria-label="Select live localization scenario">
+            <button type="button" class="live-tab is-active" data-live-demo="seoul">
+              <span class="live-tab-title">Seoul 2D City-Grid</span>
+              <span class="live-tab-sub">2023 LiDAR &harr; ~2018 Street View</span>
+            </button>
+            <button type="button" class="live-tab" data-live-demo="toronto">
+              <span class="live-tab-title">Toronto 2D City-Grid</span>
+              <span class="live-tab-sub">Winter &rarr; Summer (Boreas)</span>
+            </button>
+            <button type="button" class="live-tab" data-live-demo="vivid">
+              <span class="live-tab-title">ViViD Night &rarr; Day</span>
+              <span class="live-tab-sub">Pitch-Black LiDAR &rarr; Day RGB</span>
+            </button>
+          </div>
+
+          <div class="live-video-shell">
+            <video id="live-demo-video" autoplay muted loop playsinline controls preload="metadata" poster="./static/images/posters/live_seoul.jpg">
+              <source src="./static/videos/live_seoul_citygrid.mp4" type="video/mp4">
+            </video>
+          </div>
+
+          <div id="live-demo-stats" class="stat-strip" style="margin-top: 0.95rem; margin-bottom: 0.7rem;">
+            <div class="stat-item">
+              <div class="stat-num">86.0% R@1</div>
+              <div class="stat-label"><code>&lt;25 m</code> over 6,497 Seoul Street View views (<strong>98.0%</strong> with 3-scan NMS; <strong>84.9%</strong> live online).</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">8.7&times; fewer</div>
+              <div class="stat-label">Off-route snaps suppressed across 1,847 2D city nodes without road-mask heuristics.</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-num">5-Year Gap</div>
+              <div class="stat-label">2023 HeLiPR Ouster 3D LiDAR localized directly against ~2018 public Street View RGB.</div>
+            </div>
+          </div>
+
+          <p id="live-demo-caption" class="demo-caption" style="margin-bottom: 0.35rem !important;">
+            <strong>Seoul 2D City-Grid (<code>HeLiPR</code>):</strong> Starting from a 5% seed prior (<code>M=4</code>, 23.6% off-route snaps), online local chart growth unzips the similarity diagonal across 1,847 downtown Seochon/Jongno nodes (<code>M=86</code>), turning off-route confusion blocks dark with zero neural retraining.
+          </p>
+
+          <details class="subtle-note">
+            <summary>Live online video protocol vs. strict single-shot Table 7c benchmark</summary>
+            <p>
+              <strong>Live Matrix Videos (Online Exploration + 3-Scan NMS):</strong> Charts grow incrementally from a 5% seed during exploration with optional 3-scan temporal NMS (<em>Seoul</em> 6,497 views / 1,847 nodes: 54.0% &rarr; <strong>86.0%</strong>, NMS <strong>98.0%</strong>; <em>Toronto</em> 8,768 views / 2,918 nodes: 42.9% &rarr; <strong>78.5%</strong>, NMS <strong>98.9%</strong>; <em>ViViD Night</em>: 4.1% &rarr; <strong>95.1%</strong> at 0% night calibration).
+              <strong>Single-Shot Paper Benchmark (Table 7c, fixed $M{=}64$):</strong> Strict matched-PCA offline evaluation yields <em>Seoul</em> 54.6% &rarr; <strong>85.0%</strong> (<code>PG+Z-Gate</code> <strong>94.3%</strong>, 0.1% off-route) and <em>Toronto</em> 44.1% &rarr; <strong>75.1%</strong> (<code>PG+Z-Gate</code> <strong>78.8%</strong>, 1.1% off-route, 5.4&ndash;8.9&times; off-route drop).
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Visual Walkthrough: 7 Animated Explainer Clips -->
+<section class="section is-compact" id="visual-walkthrough">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">Visual Walkthrough: The Full Story in 7 Clips</h2>
+        <p class="section-tldr">
+          Seven 9&ndash;10 second animated explainers trace the complete arc from differential geometry to city-scale sensor fusion and unpaired scene adaptation. Step through the storyboard or jump straight to the matching interactive lab below.
+        </p>
+
+        <div class="wt-storyboard">
+          <div class="wt-stepper" role="tablist" aria-label="Visual walkthrough clips">
+            <button type="button" class="wt-step is-active" data-wt-step="0"><span class="wt-step-num">01</span><span class="wt-step-label">Holonomy</span></button>
+            <button type="button" class="wt-step" data-wt-step="1"><span class="wt-step-num">02</span><span class="wt-step-label">Regimes</span></button>
+            <button type="button" class="wt-step" data-wt-step="2"><span class="wt-step-num">03</span><span class="wt-step-label">Atlas</span></button>
+            <button type="button" class="wt-step" data-wt-step="3"><span class="wt-step-num">04</span><span class="wt-step-label">Latent-PG</span></button>
+            <button type="button" class="wt-step" data-wt-step="4"><span class="wt-step-num">05</span><span class="wt-step-label">City-Grid</span></button>
+            <button type="button" class="wt-step" data-wt-step="5"><span class="wt-step-num">06</span><span class="wt-step-label">Star-Hub</span></button>
+            <button type="button" class="wt-step" data-wt-step="6"><span class="wt-step-num">07</span><span class="wt-step-label">0% Pairs</span></button>
+          </div>
+
+          <div class="walkthrough-grid">
+            <div class="walkthrough-stage">
+              <video id="wt-video" autoplay muted loop playsinline controls preload="metadata" poster="./static/images/posters/exp01.jpg">
+                <source src="./static/videos/exp01_manifold_holonomy.mp4" type="video/mp4">
+              </video>
+            </div>
+            <div class="walkthrough-copy">
+              <div id="wt-eyebrow" class="wt-eyebrow">Clip 1 / 7 &middot; Curvature Obstruction</div>
+              <h3 id="wt-title" class="wt-title">Why One Global Rotation Breaks Beyond <i>L</i><sub>c</sub></h3>
+              <p id="wt-desc" class="wt-desc">
+                Different training objectives curve frozen feature manifolds differently: contrastive models (<code>SigLIP2</code>, med |&kappa;|=56.7) bend far more sharply than self-supervised encoders (<code>ConvNeXt-DN3</code>, med |&kappa;|=6.9). Transporting an alignment frame along a closed 625-view loop leaves a nonzero holonomy twist, so one fixed rotation fails away from <i>x</i><sub>1</sub> while local rotations track the manifold.
+              </p>
+              <div id="wt-metrics" class="wt-metrics">
+                <div class="wt-metric-item"><div class="wt-metric-val"><i>L</i><sub>c</sub> &prop; |&Delta;&kappa;|<sup>&minus;1/2</sup></div><div class="wt-metric-label">Curvature radius law</div></div>
+                <div class="wt-metric-item"><div class="wt-metric-val">0.78 &rarr; 0.96+</div><div class="wt-metric-label">Global vs. local cosine</div></div>
+                <div class="wt-metric-item"><div class="wt-metric-val">6.9 vs. 56.7</div><div class="wt-metric-label">Median |&kappa;| gap</div></div>
+              </div>
+              <div class="wt-footer">
+                <a id="wt-jump" class="wt-jump" href="#curvature-demo">Explore in Interactive Lab 1 &rarr;</a>
+                <div class="wt-nav-group">
+                  <span id="wt-counter" class="wt-counter">1 / 7</span>
+                  <button id="wt-prev" type="button" class="button is-small is-light" aria-label="Previous clip">&larr; Prev</button>
+                  <button id="wt-next" type="button" class="button is-small is-dark" aria-label="Next clip">Next &rarr;</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Curvature & Local Chart Radius (3D Dome FIRST for 3-second visual intuition) -->
+<section class="section is-compact" id="curvature-demo">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">1. Why a single global rotation breaks down</h2>
+        <p class="section-tldr">
+          Just as a curved sphere cannot be flattened onto a table without stretching or tearing, two encoders whose feature surfaces bend with different intrinsic curvatures ($\Delta\kappa \neq 0$) cannot be aligned by one global rotation. The sharper the curvature gap, the smaller the safe patch radius $L_c \propto |\Delta\kappa|^{-1/2}$ where one local rotation stays accurate.
+        </p>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Drag $|\Delta\kappa|$ to bend the surface, then click Walk:</strong> carry a tangent frame around closed loop $\gamma$ without turning it locally. On the flat reference ($\mathcal{M}_{\mathcal{A}}$) it returns unchanged; on the curved surface ($\mathcal{M}_{\mathcal{B}}$) it returns rotated (holonomy), and the green single-rotation safe zone ($L_c^{\mathrm{rel}}$) shrinks.
+          </p>
+          <canvas id="holonomy-canvas" class="demo-canvas"></canvas>
+          <div class="demo-controls">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0; flex-shrink: 0;">
+              <button type="button" class="button is-dark" data-hol-view="side">Side</button>
+              <button type="button" class="button is-light" data-hol-view="top">Top</button>
+            </div>
+            <label class="demo-slider-group">
+              <span>$|\Delta\kappa|$</span>
+              <input id="hol-kappa" type="range" min="0" max="1.5" step="0.02" value="0.90">
+              <strong id="hol-kappa-val" style="min-width: 2.2rem;">0.90</strong>
+            </label>
+            <label class="demo-slider-group">
+              <span>Loop $\gamma$</span>
+              <input id="hol-progress" type="range" min="0" max="1" step="0.005" value="1.00">
+              <strong id="hol-progress-val" style="min-width: 2.4rem;">100%</strong>
+            </label>
+            <button id="hol-play" type="button" class="button is-small is-dark">
+              <span class="icon is-small"><i class="fas fa-play"></i></span>
+              <span>Walk</span>
+            </button>
+          </div>
+          <div id="hol-readout" class="demo-readout"></div>
+          <details class="subtle-note">
+            <summary>Formal scaling laws &amp; geometric regimes (Theorem 1, Supp. Sec. S1.1)</summary>
+            <p>
+              On a smooth $d$-dimensional manifold ($d \ge 2$), nonzero scalar curvature mismatch ($\Delta S \neq 0$) imposes a local geodesic bi-Lipschitz distortion floor $\log D(\Phi) = \Omega(|\Delta S|\,R^2)$, reducing to $\Omega(|\Delta\kappa|\,\mathrm{Area})$ for $d{=}2$. On $2$-slices with matched first-order metrics ($g_{\mathcal{A}}{=}g_{\mathcal{B}}$), loop holonomy accumulates with enclosed area ($\sim |\Delta\kappa|r^2$), giving $L_c^{\mathrm{rel}} \propto |\Delta\kappa|^{-1/2}$, whereas ambient chord-versus-arc sag gives $L_c^{\mathrm{abs}} \propto |\Delta\kappa|^{-1/4}$. Paper Table 1 classifies five regimes: four geometric regimes ((1) congruent, (2) uniform linear stretch, (3) developable extrinsic bending ($\Delta\kappa{=}0$), and (4) intrinsic curvature mismatch ($\Delta\kappa \neq 0$)) plus (5) physical observation null-spaces (Theorem 2).
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Viewpoint Manifold Geometry (12 Frozen Models) -->
+<section class="section is-compact" id="viewpoint-geometry">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">2. How differently do frozen foundation models curve?</h2>
+        <p class="section-tldr">
+          Measuring how smoothly features move as a camera sweeps across a controlled 2D multi-view grid separates pretraining objectives: self-supervised ViTs (<code>DINOv2</code>/<code>v3</code>) form wide, flat viewpoint surfaces, whereas contrastive VLMs (<code>CLIP</code>, <code>SigLIP</code>/<code>2</code>) compress nearby views and bend sharply at their projection heads. Tapping flatter middle blocks recovers alignment with zero test views.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-item">
+            <div class="stat-num">13.2&times; flatter</div>
+            <div class="stat-label"><code>DINOv2-B</code> curvature <strong>4.31</strong> vs. <code>SigLIP2</code> <strong>56.74</strong> (<code>ConvNeXt-DINOv3</code> spans $2.2\times$ wider area than <code>CLIP</code> on the same CNN).</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">+60.3 pp</div>
+            <div class="stat-label">Unseen cross-model viewpoint accuracy (<code>&lt;5°</code>) lifted from <strong>22.5% to 82.8%</strong> (<code>CNX-DN3</code>$\to$<code>CLIP-L</code>) by choosing flatter middle blocks.</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">0.831 vs. 0.107</div>
+            <div class="stat-label">Spherical viewpoint spread (feature-surface area): self-supervised ViTs separate nearby views cleanly while contrastive heads compress them.</div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Rank 12 frozen models</strong> by curvature $|\kappa| = |\theta| / \mathrm{Area}$, spherical spread, local turning roughness $|\theta|$, or intermediate-block selection. Hover or click any model to inspect its details.
+          </p>
+          <div class="demo-controls" style="margin-top: 0; margin-bottom: 0.75rem; justify-content: flex-start;">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0;">
+              <button type="button" class="button is-dark" data-fm-metric="kappa">Curvature |&kappa;| &darr;</button>
+              <button type="button" class="button is-light" data-fm-metric="area">Area &uarr;</button>
+              <button type="button" class="button is-light" data-fm-metric="roughness">Roughness |&theta;| &darr;</button>
+              <button type="button" class="button is-light" data-fm-metric="rescue">Layer Selection (+pp)</button>
+            </div>
+          </div>
+          <div id="fm-leaderboard"></div>
+          <div id="fm-lb-legend" class="lb-legend"></div>
+          <div id="fm-lb-readout" class="demo-readout"></div>
+          <details class="subtle-note">
+            <summary>Audit protocol &amp; curvature caveats (Secs. 5.2&ndash;5.3, Tables S2c&ndash;S2e)</summary>
+            <p>
+              Evaluates the 11 core FMs plus <code>DINOv2-S</code> on the boundary-cropped $14{\times}14$ Courtyard S1 interior ($m{=}4$ ring cropped after $\sigma{=}1.25$ Gaussian smoothing so boundary padding access stays $<10^{-12}$). Because $|\kappa| = |\theta|/\mathrm{Area}$ shrinks as feature-surface area grows, uncollapsed non-semantic baselines (<code>Raw Pixels</code>: <code>1.08</code>, <code>WhiteNoise</code>: <code>1.77</code>) have lower raw $|\kappa|$ than trained models; among trained FMs, unsigned interior holonomy serves as a <em>local geometric roughness proxy</em> coupled to spectral tail structure (five-covariate partial ResMLP OOD $+\Delta R^2 = +0.016/+0.021$, Table S2c). Layer selection picks blocks on training quadrants $Q_1$--$Q_3$ alone (zero test views) and evaluates unseen $Q_4$ <code>&lt;5°</code> accuracy via a unified $K{=}16$ ResMLP probe ($N_q{=}169$; exact R@1 rises $4.7\%\to 24.3\%$ on <code>CNX-DN3</code>$\to$<code>CLIP-L</code>, and <code>MAE-L</code>$\to$<code>SigLIP2</code> gains <code>+54.5 pp</code>).
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. One Shared Hub (O(N_enc) Alignment) -->
+<section class="section is-compact" id="hub-demo">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">3. Connecting many encoders through one shared hub</h2>
+        <p class="section-tldr">
+          Aligning $N_{\mathrm{enc}}$ encoders pairwise requires $O(N_{\mathrm{enc}}^2)$ translators. Anchoring each vision, 3D LiDAR, event, or handcrafted encoder to one frozen hub with local rotations (<code>Latent-SO</code>) or their polar-geodesic midpoint (<code>Latent-PG</code>) requires only $N_{\mathrm{enc}}{-}1$ calibration sets, unlocks zero-direct-pair cross-modal retrieval, and keeps round-trip inversion well-conditioned.
+        </p>
+
+        <div class="stat-strip">
+          <div class="stat-item">
+            <div class="stat-num">97.4% / 96.1%</div>
+            <div class="stat-label">Canonical-Hub forward and round-trip inversion (<code>Latent-PG</code>, $\mathrm{cond}{=}5.4$), compared to <strong>33.5%</strong> collapse for unconstrained Local Affine ($\mathrm{cond}{=}2{,}206$).</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">1,176&times;</div>
+            <div class="stat-label">Lower condition number on 6-DoF <em>ScanNet++</em> ($\mathrm{cond}{=}5.0$ vs. <code>5,910</code>), outperforming Local Affine across all 5 metrics (<strong>81.4%</strong> cosine R@1).</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-num">92.1%</div>
+            <div class="stat-label">Opposite-heading LiDAR via zero-learning <code>Scan Context</code> (vs. <code>5.2–12.0%</code> for 2D Range-ViTs); online pre-transformed lookup runs in <strong>0.019 ms/q</strong>.</div>
+          </div>
+        </div>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Click any cell $(a \to b)$</strong> to rotate real <em>ViViD-Campus</em> place embeddings from their native spaces onto the shared <code>DINOv3*</code> hub. Try <strong><code>Mink3D → DINOv2</code> (91.6%)</strong>: this 3D LiDAR encoder and 2D vision model share zero direct calibration pairs.
+          </p>
+          <div class="columns is-vcentered is-variable is-3" style="margin-bottom: 0.4rem;">
+            <div class="column is-6">
+              <div id="hub-matrix-container"></div>
+              <p class="is-size-7 has-text-grey" style="margin-top: 0.45rem;">R@1 (&lt;10 m, %, 6&times;6 Event-sync <code>Latent-SO</code> hub). Cells inside the dashed orange box (excluding row 1 and column 1) use 0 direct pairs.</p>
+            </div>
+            <div class="column is-6">
+              <canvas id="hub-3d-canvas" class="demo-canvas"></canvas>
+            </div>
+          </div>
+          <div class="demo-controls">
+            <label class="demo-slider-group">
+              <span>Native $\to$ Hub $\mathcal{M}^*$</span>
+              <input id="hub-rot-slider" type="range" min="0" max="1" step="0.005" value="1.00">
+            </label>
+            <button id="hub-rot-play" type="button" class="button is-small is-dark">
+              <span class="icon is-small"><i class="fas fa-rotate"></i></span>
+              <span>Animate</span>
+            </button>
+          </div>
+          <div id="hub-pair-info" class="demo-readout"></div>
+          <details class="subtle-note">
+            <summary>Hub variants, conditioning, and ScanNet++ parity (Tables 3, 7b &amp; Fig. 8b)</summary>
+            <p>
+              Top stats report the 4-route Canonical-Hub average at bandwidth $c_\sigma{=}0.50, \lambda_d{=}0.05$ (Table 7b, <code>Latent-PG</code> at $\gamma{=}1/2$: <code>Mink→DN2</code> $98.1/97.0\%$, <code>SC→DN2</code> $99.3/98.4\%$, <code>SC→Mink</code> $98.9/97.8\%$, <code>DN2→Mink</code> $93.4/91.1\%$; Proposition 2 guarantees orientation-preserving invertibility under acute alignment $\eta_m &gt; 0$, satisfied by $6{,}400/6{,}400$ fitted charts; synthetic $(1{,}300,128)$ offline build takes $0.36\text{--}0.51\,\mathrm{s}$ on 1 CPU core). The interactive $6{\times}6$ matrix displays the Event-synchronized <code>Latent-SO</code> hub at $c_\sigma{=}0.75$ (Fig. 8b, requiring $N_{\mathrm{enc}}{-}1$ hub-paired calibration sets; chart-wise composition $\boldsymbol{R}_{c_b}^{(b)}\boldsymbol{R}_{c_a}^{(a)\top} \in \mathrm{SO}(K)$). On <em>ScanNet++</em> (Table 3, Fwd-axis <code>&lt;0.5 m / 20°</code>), <code>Latent-PG</code> reaches $81.4\%$ raw / $82.6\%$ Ind-CSLS (vs. <code>Whitened CCA</code> $81.9\% / 83.0\%$, outperforming CCA on strict <code>&lt;0.25 m</code>, rotation, OOD, and Cross-Room). Opposite-heading LiDAR comparison uses matched $K{=}256$ PCA (Table S6b; raw full-D Range-ViTs score $0.4\text{--}12.4\%$).
+            </p>
+          </details>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Physical Blind Spots & Error Breakdown -->
+<section class="section is-compact" id="dataset-difficulty">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">4. Physical blind spots and error breakdown</h2>
+        <p class="section-tldr">
+          A single accuracy score hides why a cross-modal system missed: was the alignment map weak, was the scene repetitive, or did the sensor run out of physical signal? We separate these three factors and show that local atlases push pure alignment error near zero, whereas pitch-black blind spots require fusing a complementary sensor through the hub.
+        </p>
+
+        <!-- Visual Hook: Photometric Attenuation Photo Slider -->
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Drag from daylight ($\beta{=}1$) to pitch black ($\beta{=}0.01$) and toggle $1/\beta$ digital gain:</strong> brightening recovers exposure at $\beta \in \{0.08, 0.03\}$, but at $\beta{=}0.01$ only amplified sensor noise remains ($4.85\text{ b/px}$ noise entropy) and every vision tier collapses. Meanwhile, aligned active 3D LiDAR (<code>SC-FFT</code>) holds steady at <strong>94.8%</strong> (<strong>95.8%</strong> with hub fusion) using 0% night calibration.
+          </p>
+          <div class="demo-controls" style="margin-top: 0; margin-bottom: 0.7rem; justify-content: flex-start;">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0;">
+              <button type="button" class="button is-dark" data-atten-mode="raw">Raw Attenuated</button>
+              <button type="button" class="button is-light" data-atten-mode="gc">1/&beta; Gain Restored</button>
+            </div>
+          </div>
+          <div class="columns is-vcentered is-variable is-4" style="margin-bottom: 0.2rem;">
+            <div class="column is-5">
+              <img id="atten-img" src="./static/images/atten_0.jpg" alt="Attenuated ViViD-Campus daylight frame" style="display:block; width:100%; border: 1px solid #eceff3; transition: filter 0.2s ease;">
+            </div>
+            <div class="column is-7">
+              <div id="atten-bars"></div>
+              <div class="demo-controls" style="margin-top: 0.55rem;">
+                <label class="demo-slider-group">
+                  <span>Day ($\beta{=}1$)</span>
+                  <input id="atten-slider" type="range" min="0" max="4" step="1" value="0">
+                  <span>Starved ($\beta{=}0.01$)</span>
+                </label>
+              </div>
+              <div id="atten-label" class="demo-readout" style="margin-top: 0.4rem;"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3-Way Error Breakdown -->
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Why did retrieval miss?</strong> Even under an alignment oracle upper bound (<code>Coord-SO</code>, Half-DB), total error separates into scene aliasing ($\Delta_{\mathrm{info}}$), physical sensor shift ($\Delta_{\mathrm{cond}}$), and alignment residual ($\Delta_{\mathrm{align}}$). Pure alignment stays within $|\Delta_{\mathrm{align}}| \le 2.0\text{ pp}$ on all six campus/VPR routes (and within $\pm 4.3\text{ pp}$ on urban 3D routes), proving night and event failures are overwhelmingly physical ($\Delta_{\mathrm{cond}}$ up to $75.4\text{ pp}$).
+          </p>
+          <div id="decomp-bars"></div>
+          <div class="lb-legend">
+            <span><span class="lb-dot" style="background:#007288;"></span>Cross-Modal R@1</span>
+            <span><span class="lb-dot" style="background:#d95f02;"></span>$\Delta_{\mathrm{align}}$ (Alignment)</span>
+            <span><span class="lb-dot" style="background:#c0392b;"></span>$\Delta_{\mathrm{cond}}$ (Physical Shift / Null-Space)</span>
+            <span><span class="lb-dot" style="background:#94a3b8;"></span>$\Delta_{\mathrm{info}}$ (Scene Aliasing)</span>
+          </div>
+          <p class="is-size-7 has-text-grey" style="margin-top: 0.45rem;">
+            Negative $\Delta_{\mathrm{align}}$ (shown in right column, clipped to 0 in bar width) means cross-modal alignment to a cleaner daytime target outperforms same-modality retrieval.
+          </p>
+        </div>
+
+        <!-- Clean, Zero-Mixing Benchmark Summary Table -->
+        <div style="overflow-x: auto; margin-top: 0.4rem;">
+          <table class="diff-table">
+            <thead>
+              <tr>
+                <th>Benchmark</th>
+                <th>Global-SO</th>
+                <th>Local Atlas (Method)</th>
+                <th>Chart Budget $M$</th>
+                <th>Primary Bottleneck</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Analytic Flat / Congruent</td>
+                <td>$0.000$ err</td>
+                <td>$0.000$ err (<code>Latent-SO</code>)</td>
+                <td>$M = 1$</td>
+                <td>None (global exact)</td>
+              </tr>
+              <tr>
+                <td><em>KITTI-360</em> (<code>0010</code>, DN2$\to$DN3)</td>
+                <td>$92.5\%$</td>
+                <td><strong>$100.0\%$</strong> (<code>Latent-PG</code>)</td>
+                <td>$M = 64$ ($\mathrm{cond}{=}3.1$)</td>
+                <td>Low planar twist</td>
+              </tr>
+              <tr>
+                <td><em>ScanNet++</em> (6-DoF, $224$ pairs)</td>
+                <td>$68.9\%$</td>
+                <td><strong>$81.4\%$</strong> (<code>Latent-PG</code>, &lt;0.5m)</td>
+                <td>$M = 24$ ($M_{\mathrm{conf}}{=}12.1^*$ SO)</td>
+                <td>6-DoF viewpoint</td>
+              </tr>
+              <tr>
+                <td>PBR Grids ($11$ FMs, $25{\times}25$)</td>
+                <td>$0.08\text{--}0.41$ err</td>
+                <td>$\epsilon^* = 0.07$ (<code>Crd/Lat-SO</code>)</td>
+                <td><strong>$M_{\mathrm{conf}} = 25.8 / 28.5^*$</strong></td>
+                <td>Curved hemisphere</td>
+              </tr>
+              <tr>
+                <td>Outdoor Single-Pair ($10$ routes, Table 7a)</td>
+                <td>$30.2\text{--}92.5\%$</td>
+                <td><strong>$46.3\text{--}100.0\%$</strong> (<code>Latent-PG</code>)</td>
+                <td>fixed $M = 64$</td>
+                <td>Cross-modal curvature</td>
+              </tr>
+              <tr>
+                <td><em>HeLiPR</em> Cross-3D ($8$ pairs, ens.)</td>
+                <td>$74.6\%$</td>
+                <td><strong>$95.0\%$</strong> (<code>Latent-SO</code>)</td>
+                <td>fixed $M = 64$</td>
+                <td>Cross-LiDAR geometry</td>
+              </tr>
+              <tr>
+                <td>2D City Grids (<em>Seoul</em> 1,847 / <em>Toronto</em> 2,918)</td>
+                <td>$54.6\% / 44.1\%$ ($20.8\% / 20.5\%$ off)</td>
+                <td><strong>$85.0\% / 75.1\%$</strong> (<code>Latent-PG</code>, $1.3\%/2.3\%$ off; $0.1\%/1.1\%$ Z-Gate)</td>
+                <td>fixed $M = 64$ ($\mathrm{cond}{=}8.2/4.4$)</td>
+                <td>Off-route null-space</td>
+              </tr>
+              <tr>
+                <td><em>ViViD</em> Night RGB $\to$ Day DB</td>
+                <td>DN3 $17.0\%$ / VPR $30.2\%$</td>
+                <td>DN3 $24.2\%$ (SO, $c_\sigma{=}0.75$) / VPR $44.9\%$ SO, $46.3\%$ PG ($c_\sigma{=}0.50$); Hub 3D: <strong>$95.8\%$</strong></td>
+                <td>fixed $M = 64$</td>
+                <td>Shift + local null-space</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="is-size-7 has-text-grey" style="margin-top: 0.2rem;">
+          <strong>Why night benchmarks mislead:</strong> when train and test frames are interleaved along the same road, a learned <code>ResMLP</code> memorizes fixed streetlights ($93.0\%$), then drops by <strong>84.1 pp</strong> to $8.9\%$ on spatially disjoint roads (<code>MegaLoc</code> retains $48.2\%$ oracle / $38.8\%$ <code>Latent-SO</code> at $c_\sigma{=}0.75$, or $44.9\%$ <code>Latent-SO</code> / $46.3\%$ <code>Latent-PG</code> at $c_\sigma{=}0.50$, vs. $24.2\%$ for <code>DINOv3-L</code> at $c_\sigma{=}0.75$).
+        </p>
+        <details class="subtle-note">
+          <summary>Conformal chart sizing &amp; OOD solvability notes (Theorem 3, Tables S4 &amp; S8d)</summary>
+          <p>
+            $^*$Exact Theorem 3 split-conformal L4 mean budget at $1{-}\alpha{=}85\%$ ($78.3\%$ coverage on <em>ScanNet++</em> at $M_{\mathrm{conf}}{=}12.1$, nearly halving 5-Fold CV&rsquo;s $23.5$ charts; PBR <code>Coord-SO</code>/<code>Latent-SO</code> reach $85.7\%/69.0\%$ coverage at $25.8/28.5$). Conformal sizing applies to exchangeable multi-pair splits; non-stationary SLAM trajectories fail calibration ($\rho \le 0$) and use fixed $M{=}64$ (or $128$ on <em>ViViD-City</em>). Unsupervised basin detection separates converged unpaired transfers ($\mathrm{MutualNN}{=}44.6\%, \mathrm{GW}_r{=}0.913$ at $93.3\%$ R@1) from collapsed out-of-basin runs ($22.7\text{--}23.8\%, 0.606\text{--}0.672$ at $5.8\text{--}9.3\%$).
+          </p>
+        </details>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Unpaired Alignment in Unseen Scenes & Scope -->
+<section class="section is-compact" id="zero-pair-demo">
+  <div class="container is-max-desktop">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <h2 class="title section-q">5. Adapting to unseen areas without new pairs</h2>
+        <p class="section-tldr">
+          What if an encoder pair enters a new sector with no paired observations? Starting from a rough global rotation learned elsewhere (an in-basin prior $\boldsymbol{R}_0$, or $2\text{--}20\%$ sparse seeds), coarse-to-fine Sinkhorn-EM geometric matching refines local charts directly on unlabeled target embeddings, lifting unseen-area recall from <strong>61.5% to 95.4%</strong>.
+        </p>
+
+        <div class="demo-block">
+          <p class="demo-caption">
+            <strong>Step from West (calibration) to unseen East (0 pairs)</strong> on the $3.6\,\mathrm{km}$ <em>ViViD-Campus</em> loop, aligning <code>DINOv3-L</code> database charts onto the <code>DINOv2-L</code> query space. Carrying over the West rotation (<code>Prior R₀</code>) leaves East littered with red misses ($61.5\%$); refining 64 local charts turns East green (<strong>93.0%</strong> <code>SO</code>, <strong>95.4%</strong> <code>Polar-Geodesic</code>).
+          </p>
+          <div class="twin-canvas">
+            <canvas id="fgw-3d-canvas"></canvas>
+            <canvas id="fgw-map-canvas"></canvas>
+          </div>
+          <div class="demo-controls">
+            <div class="buttons has-addons is-small" style="margin-bottom: 0;">
+              <button type="button" class="button is-light" data-fgw-stage="0">Raw</button>
+              <button type="button" class="button is-dark" data-fgw-stage="1">Prior $\boldsymbol{R}_0$</button>
+              <button type="button" class="button is-light" data-fgw-stage="2">FGW ($M{=}4$)</button>
+              <button type="button" class="button is-light" data-fgw-stage="3">FGW ($M{=}64$ SO)</button>
+              <button type="button" class="button is-light" data-fgw-stage="4">FGW ($M{=}64$ PG)</button>
+            </div>
+            <button id="fgw-play" type="button" class="button is-small is-dark">
+              <span class="icon is-small"><i class="fas fa-play"></i></span>
+              <span>Play</span>
+            </button>
+          </div>
+          <div id="fgw-stats" class="demo-readout"></div>
+          <details class="subtle-note">
+            <summary>Bootstrapping protocol &amp; stress tests (Sec. 5.5, Table S8b/d)</summary>
+            <p>
+              Evaluates matched-PCA <code>DINOv2-L</code> queries against <code>DINOv3-L</code> database embeddings with strictly empty target seeds in East ($\gamma_{\mathrm{gw}}{=}0.45, k_{\mathrm{nn}}{=}12$). Disabling FGW coupling completely ($\gamma_{\mathrm{gw}}{=}0$) still reaches $92.2\%$ via coarse-to-fine balanced Sinkhorn-EM alone; exact Proposition 2 polar-midpoint M-steps lift Regime A to $95.4\%$ and Regime B ($5\%$ seeds, $3$D$\to$<code>DINOv3-L</code>) to $59.9\%$. Balanced Sinkhorn holds $91.2\% / 76.3\%$ under $85\% / 70\%$ contiguous-block overlap, while label-free $(\mathrm{MutualNN}, \mathrm{GW}_r)$ flags out-of-basin collapse.
+            </p>
+          </details>
+        </div>
+
+        <div class="scope-grid">
+          <div>
+            <h3>Where it applies</h3>
+            <ul>
+              <li>Zero-retraining database and backbone migration ($0.019\,\mathrm{ms/q}$).</li>
+              <li>$O(N_{\mathrm{enc}})$ multi-sensor hubs with well-conditioned round-trip inversion.</li>
+              <li>Shift-resilient fusion covering single-sensor blind spots.</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Scope boundaries</h3>
+            <ul>
+              <li>Multi-dimensional smooth manifolds; excludes discrete taxonomies and 1D text streams.</li>
+              <li>Static maps cannot invert lost mutual information (requires complementary sensors).</li>
+              <li>Unseen transfer requires an in-basin source prior $\boldsymbol{R}_0$ or $2\text{--}20\%$ sparse seeds.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Code & BibTeX -->
+<section class="section is-compact code-section" id="code">
+  <div class="container is-max-desktop content">
+    <div class="columns is-centered">
+      <div class="column is-four-fifths">
+        <p style="font-size: 0.9rem; color: #4b5563; margin-bottom: 1.35rem;">
+          <strong>Code &amp; Reproducibility:</strong> Exact proofs, algorithms, and hyperparameter sweeps are provided in the preprint and supplementary material (Secs. S1&ndash;S3). The full <code>local_atlas</code> package, analytic verification demo, unit tests, and benchmark scripts will be released upon acceptance (available to reviewers upon request).
+        </p>
+        <div id="BibTeX">
+          <div class="bibtex-header">
+            <h3 class="title is-5" style="margin-bottom: 0; color: #111827;">BibTeX</h3>
+            <button id="copy-bibtex-btn" type="button" class="button is-small is-light">
+              <span class="icon is-small"><i class="fas fa-copy"></i></span>
+              <span>Copy Both</span>
+            </button>
+          </div>
+          <p style="font-size: 0.85rem; color: #4b5563; margin-bottom: 0.65rem;">
+            If you find this work or our companion online cross-modal localization paper (<a href="https://arxiv.org/abs/2610.12871" target="_blank" rel="noopener" style="color: #007288; font-weight: 500;">ROSETTA, arXiv:2610.12871</a>) useful, please cite:
+          </p>
+          <pre><code>@article{lee2026localatlas,
+  author        = {Lee, Alex Junho},
+  title         = {On Approximating Universal Representations with Local Orthogonal Atlases},
+  journal       = {arXiv preprint arXiv:2612.09518},
+  year          = {2026},
+  eprint        = {2612.09518},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2612.09518}
+}
+
+@article{lee2026rosetta,
+  author  = {Lee, Alex Junho},
+  title   = {{ROSETTA}: Rotation Subspace Estimation for Training-Free Transmodal Alignment},
+  journal = {arXiv preprint arXiv:2610.12871},
+  year    = {2026}
+}</code></pre>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="footer">
+  <div class="container">
+    <div class="content has-text-centered">
+      <a class="icon-link" href="https://arxiv.org/abs/2612.09518" target="_blank" rel="noopener" aria-label="arXiv Preprint">
+        <i class="fas fa-graduation-cap"></i>
+      </a>
+      <a class="icon-link" href="./static/pdfs/paper.pdf" target="_blank" rel="noopener" aria-label="Preprint PDF">
+        <i class="fas fa-file-pdf"></i>
+      </a>
+      <a class="icon-link" href="#code" aria-label="Code release notice">
+        <i class="fab fa-github"></i>
+      </a>
+    </div>
+    <div class="columns is-centered">
+      <div class="column is-8">
+        <div class="content has-text-centered is-size-7">
+          <p class="ieee-notice">
+            This work has been submitted to the IEEE for possible publication. Copyright may be transferred without notice, after which this version may no longer be accessible.
+          </p>
+          <p style="color: #9ca3af;">
+            Layout structure inspired by <a href="https://nerfies.github.io/" target="_blank" rel="noopener" style="color: #6b7280;">Nerfies</a> (<a rel="license" href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" style="color: #6b7280;">CC BY-SA 4.0</a>).
+          </p>
+        </div>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<script src="./static/js/demos.js"></script>
+</body>
+</html>
